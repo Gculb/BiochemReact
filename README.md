@@ -1,253 +1,132 @@
-# Interactive Biochemistry Guide
+# Biochem Guide
 
-An interactive biochemistry learning platform built for students who learn better by doing than reading. Features a custom canvas-based protein viewer with RCSB and AlphaFold structures, a Michaelis-Menten kinetics simulator with client-side curve fitting, and 100+ topic cards with LaTeX-rendered equations.
+An interactive biochemistry learning platform for exploring molecular structures, enzyme kinetics, and sequence variants in the browser.
 
-**Live Demo:** [Deployed on GitHub Pages](https://gculb.github.io/BiochemReact)
+[**Open the live site**](https://gculb.github.io/BiochemReact) · [Scientific model assumptions](MODEL_ASSUMPTIONS.md) · [Source repository](https://github.com/gculb/BiochemReact)
 
-**Viewer preview**
+## Portfolio overview
 
-![Demo](./public/demos/demo-gif.gif)
+Biochemistry students often meet equations and molecular structures as static diagrams. This project makes several of those ideas explorable: adjust assay conditions and fit a rate curve, change a DNA sequence and trace codon consequences, or inspect real structure records alongside sequence-derived properties.
 
-## 🎯 Features
+### What I built
 
-### 📚 Learning Modules
-- **35+ Topic Categories** covering General Chemistry, Organic Chemistry, Biochemistry I & II, Molecular Biology, Genetics, Bioinformatics, and more
-- **100+ Interactive Topic Cards** with expandable details and LaTeX-rendered mathematical equations
-- **Critical Concepts** section highlighting essential topics with color-coded importance indicators
-- **Practice Problem Bank** with categorized problems and detailed solutions
-- **RCSB Protein Search** supporting PDB IDs, protein names, and full-text database results
-- **Protein Comparison Mode** with side-by-side structures, Cα overlays, AlphaFold mode, and statistics
+- A React learning site with category pages, searchable protein records, practice problems, glossary, resources, and a degree roadmap.
+- A protein structure viewer that loads RCSB PDB and AlphaFold models, renders interactive Cα traces, exposes sequence and structure summaries, and has a 2D fallback when WebGL is unavailable.
+- A two-protein comparison workflow with independent structure controls, AlphaFold/RCSB source selection, sequence-derived statistics, and a primary-sequence view in the unfolded state.
+- A Michaelis–Menten lab that generates synthetic data from editable parameters, adds optional bounded noise, plots the curve, and estimates `Km` and `Vmax` with a bounded least-squares grid search.
+- A mutation lab with sample and uploaded FASTA sequences, substitutions, one-base insertions/deletions, canonical splice-site motif examples, and a TATA-box promoter example. Results distinguish predicted sequence consequences from biological interpretation.
+- A Three.js molecule viewer with rotatable molecule schematics and saved views.
 
-### 🧪 Interactive Tools
+## Screenshots
 
-#### 3D Molecular Viewer
-- **10+ Molecules** including glucose, ATP, amino acids, DNA, proteins, and lipids
-- **Interactive Rotation & Zoom** using mouse drag and scroll
-- **Save Custom Views** to localStorage for quick reference
-- **Detailed Info Cards** with molecular properties and biochemical role
-- **Responsive Design** optimized for desktop and tablet
+### Mutation Lab: base-to-protein consequence
 
-#### Michaelis-Menten Kinetics Lab
-- **Parameter Exploration** adjust enzyme concentration, Km, Vmax, and substrate range
-- **Data Generation** with optional realistic noise simulation
-- **Curve Fitting** automatic parameter estimation from generated data
-- **Real-time Visualization** with Chart.js plotting
-- **Educational Annotations** with theory, equations, and interpretation guide
+![Mutation Lab showing a sample FASTA sequence, missense substitution, and translated protein comparison](public/demos/mutation-lab.jpg)
 
-### 🔬 Technical Features
-- **LaTeX Math Rendering** using KaTeX for proper equation display
-- **Data-Driven Architecture** all content sourced from JSON files
-- **Client-Side Data Fitting** parameter optimization without server calls
-- **Persistent Storage** save molecular views to browser localStorage
-- **Accessibility** keyboard navigation, ARIA labels, semantic HTML
-- **Responsive Design** mobile-first CSS with breakpoints for all devices
-- **Performance Optimized** Web Workers, GPU rendering when available, adaptive sampling, and a 2D fallback
+### Interactive site tour
 
-### 🧩 Protein Viewer Architecture
-- **`useProteinLoader`** handles RCSB, UniProt, and AlphaFold requests, race protection, and fallback loading
-- **`useProteinCanvas`** manages animation frames, resizing, dragging, zooming, and active-site hit testing
-- **`useProteinWebGL`** renders large structures through Three.js when WebGL is available
-- **`ProteinCanvas`** owns the canvas presentation and view controls
-- **`BioInfoPanel` and `ProteinComparison`** isolate analysis and comparison workflows
-- **`proteinStructure.worker.js`** moves PDB parsing and structure preparation off the main thread
-- **Automatic fallback** uses the optimized 2D renderer when WebGL is unavailable or blocked
+![Animated walkthrough of the Biochem Guide interface](public/demos/demo-gif.gif)
 
-## 📋 Technology Stack
+## Scientific labs
 
-### Frontend
-- **React** 19.2.4 – Modern component architecture with hooks
-- **React Router** 7.13.0 – Client-side routing
-- **Three.js** 0.182.0 – 3D molecular visualization
-- **Canvas 2D** – custom protein ribbon and Cα rendering
-- **Chart.js** – Data plotting and visualization
-- **KaTeX** 0.16.28 – LaTeX math rendering
-- **react-katex** 3.1.0 – React wrapper for KaTeX
-- **FontAwesome** 7.1.0 – Icon library
+| Lab | Learning problem | Implementation | Validation |
+| --- | --- | --- | --- |
+| Kinetics | How do substrate concentration and enzyme conditions shape initial velocity, and how can parameters be estimated from observations? | Pure helpers implement the Michaelis–Menten equation, synthetic bounded noise, and a coarse-to-fine bounded least-squares fit. Chart.js renders the generated points. | Unit tests cover half-saturation, limits, deterministic noise, dataset generation, parameter recovery, and invalid input. |
+| Mutation | How can a DNA change affect codons, translation, splicing signals, or promoter motifs? | FASTA validation, standard-code translation, substitution classification, one-base indels, and qualitative GT/AG and TATA-box examples. | Unit tests cover FASTA parsing, start/stop/missense/synonymous classes, frameshifts, motif changes, and invalid sequences/positions. |
+| Protein sequence and structure | How can a sequence be connected to a structure record and a set of sequence-derived properties? | RCSB PDB and AlphaFold/UniProt lookups, custom Cα rendering, sequence statistics, confidence coloring, and side-by-side comparison. | Utility and UI tests cover selected parser, calculation, data-contract, and interaction behavior. External APIs are not mocked as scientific ground truth. |
+| Molecule viewer | How do molecular components fit together in three-dimensional space? | Hand-authored atom/bond schematics rendered with Three.js, with mouse rotation, zoom, and saved views. | UI/build checks; the schematics are visual teaching aids, not computed molecular geometries. |
 
-### Build & Deploy
-- **Create React App** – Standard React project setup
-- **GitHub Pages** – Free hosting and deployment
-- **gh-pages** – GitHub Pages deployment tool
-- **GitHub Actions** – Automated test and production-build checks for pushes and pull requests
+**Model limits:** these labs are educational simulations. The mutation lab does not predict protein structure, function, splicing outcomes, expression levels, or clinical significance. The splice and promoter modes alter short motifs and report qualitative possibilities only. The kinetics fitter works on the lab's synthetic or user-generated observations and is not a validated assay-analysis pipeline. See [MODEL_ASSUMPTIONS.md](MODEL_ASSUMPTIONS.md) for assumptions, formula boundaries, and sources.
 
-## 🚀 Getting Started
+## Screens and architecture
 
-### Prerequisites
-- Node.js 16+ and npm (or yarn)
-- Git
-
-### Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/gculb/BiochemReact.git
-   cd BiochemReact
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Start development server**
-   ```bash
-   npm start
-   ```
-   The app will open at `http://localhost:3000`
-
-### Building & Deployment
-
-**Build for production:**
-```bash
-npm run build
+```text
+src/
+├── App.jsx, AppRouter.jsx       App shell and hash-based routes
+├── components/
+│   ├── proteinViewer.jsx        Protein viewer orchestration
+│   ├── ProteinCanvas.jsx        Canvas presentation and view controls
+│   ├── useProteinLoader.js      RCSB / UniProt / AlphaFold data loading
+│   ├── useProteinWebGL.js       Three.js structure rendering
+│   ├── proteinViewerUtils.js    Sequence and structure helpers
+│   ├── ProteinComparison.jsx    Side-by-side structure and property view
+│   ├── KineticsLab.jsx          Kinetics controls and Chart.js plot
+│   ├── kineticsLabUtils.js      Pure rate, data, and fitting calculations
+│   ├── MutationLab.jsx          Mutation workflow and result visualization
+│   ├── mutationLabUtils.js      FASTA, translation, and consequence logic
+│   └── MoleculeViewer.jsx       Three.js molecule schematics
+├── data/                        Navigation, categories, and learning content
+└── pages/                       Home, category, resource, and support pages
+public/
+├── proteinStructure.worker.js   PDB parsing and structure preparation worker
+├── demos/                       Portfolio screenshots and walkthrough GIF
+└── samples/mutation-lab/        Bundled FASTA teaching examples
 ```
 
-**Deploy to GitHub Pages:**
+The app is a client-side React application. Protein data comes from external RCSB PDB, UniProt, and AlphaFold endpoints; FASTA uploads are processed in the browser and are not sent to a project backend. The production site is hosted on GitHub Pages.
+
+## Run locally
+
+### Requirements
+
+- Node.js 20 (the CI workflow uses Node 20)
+- npm
+- Network access for live protein database lookups
+
+### Setup
+
 ```bash
-npm run deploy
+git clone https://github.com/gculb/BiochemReact.git
+cd BiochemReact
+npm ci
+npm start
 ```
 
-**Run tests:**
+The development server opens at `http://localhost:3000`. The app uses hash routes; useful examples are `/#/mutation-lab`, `/#/lab`, `/#/protein-viewer`, and `/#/viewer`.
+
+## Tests and validation
+
+Run the complete Jest suite once:
+
 ```bash
 npm test -- --watchAll=false
 ```
 
-The test suite includes protein parsing and calculation checks plus UI interaction tests for homepage navigation and sidebar controls. CI runs the test suite and production build automatically through [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+Create the production bundle:
 
-
-
-## 🎮 Usage Guide
-
-### Browsing Topics
-1. Click on a category in the sidebar
-2. Expand topic cards to view summaries and details
-3. Equations render with LaTeX formatting
-4. Star-marked topics are critical concepts
-
-### 3D Molecular Viewer
-1. Navigate to **Viewer** or click "Launch 3D Viewer"
-2. Select a molecule from the left panel
-3. **Mouse Controls:**
-   - Click and drag to rotate
-   - Scroll to zoom in/out
-4. Use the fold/unfold controls or pause automatic rotation
-5. Search for another PDB structure or open **Compare proteins**
-6. Save current view by entering a name and clicking "Save"
-7. Restore saved views instantly
-
-### Kinetics Lab
-1. Navigate to **Lab** or click "Try Virtual Lab"
-2. Adjust enzyme kinetic parameters:
-   - **[E]**: Enzyme concentration
-   - **kcat**: Turnover number (catalytic constant)
-   - **Km**: Michaelis constant
-   - **[S]max**: Maximum substrate concentration
-   - **Step**: Data point spacing
-   - **Noise**: Toggle ±8% experimental error
-3. Click **"Generate Data"** to simulate enzyme kinetics
-4. Review the hyperbolic curve and true parameters
-5. Click **"Fit Parameters"** to estimate Km and Vmax from data
-6. Compare fitted vs. actual values
-
-### Practice Problems
-1. Select a category from the sidebar
-2. Scroll to the Practice Problems section
-3. Each problem shows:
-   - Category and difficulty
-   - Question text (with equations if applicable)
-   - Collapsible hint and solution
-4. Toggle solutions to check your work
-
-## 📊 Data Structure
-
-### topicCards.json
-Each topic has:
-```json
-{
-  "id": "unique-id",
-  "title": "Topic Title",
-  "summary": "Brief description (displays when collapsed)",
-  "details": "Detailed explanation (displays when expanded)",
-  "important": false
-}
+```bash
+npm run build
 ```
 
-### categories.json
-Each category has:
-```json
-{
-  "id": "category-id",
-  "title": "Category Title",
-  "icon": "FontAwesome icon name",
-  "color": "#HEX color",
-  "description": "Category description",
-  "order": 0-26
-}
+GitHub Actions runs tests and a production build for pushes to `main` and pull requests using [`.github/workflows/ci.yml`](.github/workflows/ci.yml). Tests establish deterministic software behavior for selected inputs; they are not experimental validation of biological outcomes.
+
+## Deployment
+
+```bash
+npm run deploy
 ```
 
-## 🔮 Future Enhancements
-NO MORE PLANNED FEATURES. 
+The deployment script builds the app and publishes the `build/` directory to the configured GitHub Pages branch. The `homepage` in `package.json` sets the production base path.
 
-### Planned Features
-- [x] 3D Protein Visualizations
-- [x] RCSB and AlphaFold protein comparison
-- [*] Student problem-solving with code execution  (Bioinformatics)
-- [*] Activity logging and progress tracking 
-- [*] Glossary with searchable terms
-- [*] Add more sections
+## Technology
 
+- React 19 and React Router 7
+- Three.js for molecule rendering and larger protein structures
+- Custom Canvas rendering for protein traces and fallback presentation
+- Chart.js for kinetics plots
+- KaTeX for rendered equations
+- Jest and React Testing Library for calculation and interface tests
+- GitHub Actions and GitHub Pages for CI and hosting
 
+## References used for model documentation
 
+- [IUPAC Gold Book: Michaelis–Menten kinetics](https://goldbook.iupac.org/terms/view/M03892)
+- [NCBI: Standard genetic code tables](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/data-processing/taxonomy-processing/genetic-codes/)
+- [ClinGen Sequence Variant Interpretation: splice recommendations](https://pmc.ncbi.nlm.nih.gov/articles/PMC10357475/)
+- [ExPASy ProtParam documentation](https://web.expasy.org/protparam/protparam-doc.html)
+- [RCSB PDB web APIs](https://www.rcsb.org/docs/programmatic-access/web-apis-overview)
+- [AlphaFold Database FAQ](https://alphafold.ebi.ac.uk/faq)
 
-## 🏆 Code Quality
+## License
 
-- **React Hooks** for modern state management
-- **Semantic HTML** for accessibility
-- **Responsive Design** mobile-first CSS
-- **Performance Optimized** efficient animations and responsive layouts
-- **Automated CI** GitHub Actions runs tests and production builds on pushes and pull requests
-- **JSDoc Comments** for complex logic
-- **Consistent Styling** with CSS modules and classes
-
-## 📝 License
-
-This project is licensed under the ISC License. See package.json for details.
-
-## 👨‍💻 Author
-
-**Grant Culbertson**
-- GitHub: [@gculb](https://github.com/gculb)
-
-
-## 🙏 Acknowledgments
-
-- **Three.js** – molecular rendering library used by the molecule viewer
-- **RCSB PDB** – protein structure data and search API
-- **AlphaFold EBI** – predicted structure data
-- **Chart.js** – Data visualization
-- **KaTeX** – LaTeX math rendering
-- **React** – Frontend framework
-- **FontAwesome** – Icon library
-
-## 🐛 Troubleshooting
-
-### 3D Viewer Not Rendering
-- The protein viewer uses Canvas 2D; reload the page and check the browser console for API errors
-- The molecule viewer uses WebGL through Three.js; ensure your browser supports WebGL
-- Try a different browser (Chrome, Firefox, Safari)
-
-### Math Equations Not Displaying
-- KaTeX requires proper LaTeX syntax: `$...$` for inline, `$$...$$` for block
-- Check console for parsing errors
-
-### Slow Data Fitting
-- Parameter fitting uses brute-force search; reduce range or step size
-- Currently optimized for Km ≤ 500, Vmax ≤ 1000
-
-## 📧 Contact
-
-For questions, suggestions, or contributions, please open an issue or pull request on the [GitHub repository](https://github.com/gculb/BiochemReact).
-
----
-
-**Last Updated:** September 2026
+ISC. See [`package.json`](package.json).

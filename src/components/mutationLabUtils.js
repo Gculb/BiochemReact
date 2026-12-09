@@ -133,6 +133,7 @@ export function simulateSubstitution(rawSequence, rawPosition, alternateBase) {
 }
 
 export function simulateIndel(rawSequence, rawPosition, type, insertedBase = "A") {
+  if (type !== "insertion" && type !== "deletion") return { valid: false, message: "Choose an insertion or deletion." };
   const sequence = normalizeCodingSequence(rawSequence);
   if (!sequence || !/^[ACGT]+$/.test(sequence)) return { valid: false, message: "Enter a coding DNA sequence using A, C, G, and T." };
   if (sequence.length > 900) return { valid: false, message: "Keep the sequence to 900 bases or fewer for this lab." };
@@ -152,6 +153,7 @@ export function simulateIndel(rawSequence, rawPosition, type, insertedBase = "A"
 }
 
 export function simulateMotifVariant(kind, motif, rawPosition, alternateBase) {
+  if (kind !== "splice" && kind !== "regulatory") return { valid: false, message: "Choose a splice-site or regulatory motif." };
   const sequence = normalizeCodingSequence(motif);
   const position = Number(rawPosition);
   if (!sequence || !/^[ACGT]+$/.test(sequence) || !Number.isInteger(position) || position < 1 || position > sequence.length || !/^[ACGT]$/.test(alternateBase || "")) return { valid: false, message: "Choose a motif position and a replacement DNA base." };

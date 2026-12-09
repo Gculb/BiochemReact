@@ -6,6 +6,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Chart } from "chart.js/auto";
 import { InlineMath } from "react-katex";
+import { fitMichaelisMenten, generateKineticsData } from "./kineticsLabUtils.js";
 import "./KineticsLab.css";
 
 function KineticsLab() {
@@ -22,35 +23,13 @@ function KineticsLab() {
   const [step, setStep] = useState(10);
   const [noise, setNoise] = useState(false);
 
-  // Michaelis-Menten equation
-  const mmRate = (S, Vmax, Km) => {
-    return (Vmax * S) / (Km + S);
-  };
-
   // Generate kinetic data
   const generateData = () => {
-    const Vmax = kcat * E;
-    const newData = [];
-
-    for (let S = 0; S <= Smax + 1e-9; S += step) {
-      let v = mmRate(S, Vmax, Km);
-
-      if (noise) {
-        const sigma = 0.08 * v; // ±8% noise
-        const noiseAmount = (Math.random() * 2 - 1) * sigma;
-        v = v + noiseAmount;
-        if (v < 0) v = 0; // Prevent negative values
-      }
-
-      newData.push({
-        S: parseFloat(S.toFixed(3)),
-        v: parseFloat(v.toFixed(4))
-      });
-    }
-
-    setData({ data: newData, Vmax });
+    const generated = generateKineticsData({ enzymeConcentration: E, kcat, km: Km, substrateMax: Smax, step, noise });
+    if (!generated.valid) return;
+    setData(generated);
     setFit(null); // Clear previous fit
-    plotData(newData);
+    plotData(generated.data);
   };
 
   // Plot data
@@ -133,28 +112,7 @@ function KineticsLab() {
   // Fit Michaelis-Menten parameters
   const fitParameters = () => {
     if (!data || !data.data) return;
-
-    let best = { err: Infinity, kmTest: 0, vmaxTest: 0 };
-
-    for (let kmTest = 1; kmTest <= 500; kmTest += 1) {
-      for (let vmaxTest = 1; vmaxTest <= 1000; vmaxTest += 5) {
-        let err = 0;
-        for (const p of data.data) {
-          const pred = mmRate(p.S, vmaxTest, kmTest);
-          err += (pred - p.v) ** 2;
-        }
-        if (err < best.err) {
-          best = { err, kmTest, vmaxTest };
-        }
-      }
-    }
-
-    setFit({
-      Vmax: best.vmaxTest,
-      Km: best.kmTest,
-      err: best.err,
-      rmse: Math.sqrt(best.err / data.data.length)
-    });
+    setFit(fitMichaelisMenten(data.data));
   };
 
   // Cleanup on unmount
@@ -305,7 +263,7 @@ function KineticsLab() {
                 />
                 Add ±8% random noise
               </label>
-              <small>Realistic experimental error</small>
+                <small>Synthetic bounded noise, up to ±8% per point</small>
             </div>
 
             <div className="kl-buttons">
@@ -336,7 +294,7 @@ function KineticsLab() {
                 <strong>Vmax:</strong> Maximum velocity; equals kcat times [E]
               </li>
               <li>
-                <strong>Km:</strong> Michaelis constant; relates to substrate affinity
+                <strong>Km:</strong> Substrate concentration at half-maximal velocity in this model
               </li>
               <li>
                 <strong>[S]:</strong> Substrate concentration
@@ -347,10 +305,10 @@ function KineticsLab() {
               <h5>Interpretation</h5>
               <ul>
                 <li>
-                  <strong>Low Km:</strong> High substrate affinity (enzyme catalyzes at low [S])
+                  <strong>Low Km:</strong> The curve reaches half of Vmax at a lower [S]
                 </li>
                 <li>
-                  <strong>High Km:</strong> Low substrate affinity (need more substrate)
+                  <strong>High Km:</strong> A higher [S] is needed to reach half of Vmax
                 </li>
                 <li>
                   <strong>At [S] equals Km:</strong> v0 equals one-half Vmax
