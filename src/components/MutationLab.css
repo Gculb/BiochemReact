@@ -1,0 +1,153 @@
+.mutation-lab {
+  width: min(100%, 1420px);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 52px) clamp(18px, 4vw, 56px) 64px;
+  color: var(--app-text);
+}
+
+.mutation-lab-header { margin-bottom: 26px; }
+.mutation-lab-eyebrow { display: block; margin-bottom: 9px; color: var(--app-accent-strong); font-size: .68rem; font-weight: 700; letter-spacing: .16em; }
+.mutation-lab-header h1 { margin: 0 0 10px; color: var(--app-text-strong); font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.045em; line-height: 1.06; }
+.mutation-lab-header p { max-width: 720px; margin: 0; color: var(--app-text-soft); font-size: 1rem; line-height: 1.6; }
+.mutation-workflow { display: flex; align-items: center; gap: 10px; margin-top: 18px; color: #a8bbbd; font-size: .72rem; }
+.mutation-workflow span { display: inline-flex; align-items: center; gap: 7px; }
+.mutation-workflow b { display: grid; width: 21px; height: 21px; place-items: center; border: 1px solid rgba(128, 223, 201, .18); border-radius: 7px; background: rgba(83, 187, 168, .08); color: var(--app-accent-strong); font-size: .65rem; }
+.mutation-workflow i { width: 24px; height: 1px; background: rgba(174, 200, 219, .18); }
+
+.mutation-lab-layout { display: grid; grid-template-columns: minmax(300px, .82fr) minmax(0, 1.5fr); align-items: start; gap: 16px; }
+.lab-panel { min-width: 0; padding: clamp(18px, 2.4vw, 26px); border: 1px solid var(--app-border); border-radius: 16px; background: #111c27; box-shadow: var(--app-shadow-soft); }
+.mutation-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.mutation-panel-heading > div { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mutation-step { display: grid; width: 30px; height: 30px; flex: 0 0 auto; place-items: center; border: 1px solid rgba(128, 223, 201, .18); border-radius: 9px; background: rgba(83, 187, 168, .08); color: var(--app-accent-strong); font: 700 .68rem/1 Inter, "Segoe UI", sans-serif; }
+.mutation-panel-heading h2 { margin: 0; color: var(--app-text-strong); font-size: 1rem; letter-spacing: -.02em; }
+.mutation-example-button { flex: 0 0 auto; padding: 7px 10px; border: 1px solid rgba(174, 200, 219, .14); border-radius: 8px; background: rgba(255, 255, 255, .025); color: #b6c8ca; cursor: pointer; font-size: .72rem; }
+.mutation-example-button:hover { border-color: var(--app-border-accent); color: var(--app-accent-strong); }
+
+.mutation-fasta-loader { margin: 0 0 20px; padding: 13px; border: 1px solid rgba(128, 223, 201, .12); border-radius: 10px; background: rgba(83, 187, 168, .035); }
+.mutation-fasta-loader select { display: block; width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid rgba(174, 200, 219, .16); border-radius: 8px; outline: none; background: #0b151e; color: #dce9e7; font: inherit; font-size: .78rem; }
+.mutation-fasta-loader select:focus { border-color: var(--app-accent); box-shadow: var(--app-focus-ring); }
+.mutation-fasta-upload { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 9px; color: #91a5a9; font-size: .7rem; }
+.mutation-upload-button { position: relative; overflow: hidden; padding: 6px 10px; border: 1px solid rgba(128, 223, 201, .22); border-radius: 7px; color: var(--app-accent-strong); cursor: pointer; font-weight: 650; }
+.mutation-upload-button:hover { background: rgba(83, 187, 168, .09); }
+.mutation-upload-button input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.mutation-fasta-loader > small { display: block; margin-top: 8px; color: #81969d; font-size: .65rem; line-height: 1.4; }
+.mutation-fasta-message { margin-top: 8px; color: #ffb3c0; font-size: .7rem; line-height: 1.4; }
+.mutation-fasta-message.success { color: #9ce5d2; }
+.mutation-mode-select { display: block; width: 100%; min-height: 42px; margin: 0 0 16px; padding: 8px 10px; border: 1px solid rgba(174, 200, 219, .16); border-radius: 8px; outline: none; background: #0b151e; color: #dce9e7; font: inherit; font-size: .78rem; }
+.mutation-mode-select:focus { border-color: var(--app-accent); box-shadow: var(--app-focus-ring); }
+.mutation-mode-explainer { margin: 0 0 16px; padding: 12px; border: 1px solid rgba(128, 223, 201, .14); border-radius: 9px; background: rgba(83, 187, 168, .035); }
+.mutation-mode-explainer .mutation-mode-select { margin-bottom: 0; }
+.mutation-mode-explainer strong { color: #d3e1e1; font-size: .78rem; }
+.mutation-mode-explainer p { margin: 7px 0 0; color: #91a5a9; font-size: .7rem; line-height: 1.45; }
+
+.mutation-field-label { display: block; margin: 0 0 8px; color: #d3e1e1; font-size: .82rem; font-weight: 650; }
+.mutation-example-status { display: flex; align-items: center; gap: 7px; margin: -2px 0 8px; color: #91a5a9; font-size: .68rem; }
+.mutation-example-status > span { width: 7px; height: 7px; border-radius: 50%; background: #667d83; }
+.mutation-example-status.is-example > span { background: var(--app-accent-strong); box-shadow: 0 0 0 3px rgba(128, 223, 201, .1); }
+.mutation-sequence-input { display: block; width: 100%; min-height: 118px; resize: vertical; padding: 12px; border: 1px solid rgba(174, 200, 219, .16); border-radius: 10px; outline: none; background: #0b151e; color: #c7e8df; font: 600 .88rem/1.8 "Consolas", "Courier New", monospace; letter-spacing: .08em; overflow-wrap: anywhere; }
+.mutation-sequence-input:focus { border-color: var(--app-accent); box-shadow: var(--app-focus-ring); }
+.mutation-input-meta { display: flex; justify-content: space-between; gap: 12px; margin-top: 7px; color: #81969d; font-size: .7rem; }
+.mutation-picker-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 21px; }
+.mutation-picker-heading strong { color: #d2e0e0; font-size: .76rem; }
+.mutation-picker-heading span { color: #82979d; font-size: .66rem; text-align: right; }
+.mutation-sequence-picker { display: flex; gap: 5px; max-width: 100%; min-height: 62px; overflow-x: auto; margin-top: 9px; padding: 2px 1px 8px; scrollbar-width: thin; scrollbar-color: #334d58 transparent; }
+.mutation-sequence-picker > p { align-self: center; margin: 0; color: #81969d; font-size: .72rem; }
+.mutation-picker-codon { display: grid; flex: 0 0 auto; align-content: start; gap: 5px; min-width: 60px; padding: 6px; border: 1px solid rgba(174, 200, 219, .08); border-radius: 8px; background: rgba(255, 255, 255, .02); }
+.mutation-picker-codon > small { color: #738b91; font: 500 .56rem/1 "Consolas", monospace; }
+.mutation-picker-codon > div { display: flex; justify-content: space-between; gap: 3px; }
+.mutation-picker-codon button { display: grid; width: 19px; height: 23px; place-items: center; padding: 0; border: 1px solid transparent; border-radius: 5px; background: transparent; color: #d3e3df; cursor: pointer; font: 700 .74rem/1 "Consolas", monospace; }
+.mutation-picker-codon button:hover { border-color: rgba(128, 223, 201, .22); background: rgba(83, 187, 168, .07); }
+.mutation-picker-codon button.selected { border-color: rgba(128, 223, 201, .36); background: rgba(83, 187, 168, .15); color: #a1ead8; }
+.mutation-edit-grid { display: grid; grid-template-columns: minmax(120px, .8fr) minmax(150px, 1fr); gap: 14px; margin-top: 22px; }
+.mutation-position-control input { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid rgba(174, 200, 219, .16); border-radius: 9px; outline: none; background: #0b151e; color: #eef6f5; }
+.mutation-position-control input:focus { border-color: var(--app-accent); box-shadow: var(--app-focus-ring); }
+.mutation-position-control small { display: block; margin-top: 6px; color: #81969d; font-size: .68rem; line-height: 1.4; }
+.mutation-base-control { min-width: 0; margin: 0; padding: 0; border: 0; }
+.mutation-base-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.mutation-base-options button { min-height: 42px; border: 1px solid rgba(174, 200, 219, .14); border-radius: 8px; background: rgba(255, 255, 255, .025); color: #b8c8ca; cursor: pointer; font: 700 .9rem/1 "Consolas", monospace; transition: background .16s ease, border-color .16s ease, color .16s ease; }
+.mutation-base-options button:hover { border-color: rgba(128, 223, 201, .28); }
+.mutation-base-options button.selected { border-color: rgba(128, 223, 201, .38); background: rgba(83, 187, 168, .14); color: var(--app-accent-strong); }
+.mutation-validation { margin-top: 16px; padding: 10px 12px; border: 1px solid rgba(255, 143, 163, .2); border-radius: 9px; background: rgba(255, 143, 163, .07); color: #ffc0cb; font-size: .78rem; line-height: 1.5; }
+.mutation-model-note { display: flex; align-items: flex-start; gap: 10px; margin-top: 22px; padding: 12px; border: 1px solid rgba(128, 223, 201, .15); border-radius: 10px; background: rgba(83, 187, 168, .045); }
+.mutation-model-note > span { display: grid; width: 20px; height: 20px; flex: 0 0 auto; place-items: center; border: 1px solid rgba(128, 223, 201, .24); border-radius: 50%; color: var(--app-accent-strong); font: 700 .7rem/1 Georgia, serif; }
+.mutation-model-note strong { display: block; margin: 1px 0 4px; color: #cbdcda; font-size: .74rem; }
+.mutation-model-note p { margin: 0; color: #9aadaf; font-size: .72rem; line-height: 1.55; }
+
+.mutation-result { min-height: 430px; }
+.mutation-result .mutation-panel-heading { margin-bottom: 10px; }
+.mutation-effect-badge { flex: 0 0 auto; padding: 6px 9px; border: 1px solid rgba(128, 223, 201, .22); border-radius: 999px; background: rgba(83, 187, 168, .1); color: #9ce5d2; font-size: .69rem; font-weight: 700; }
+.effect-missense .mutation-effect-badge { border-color: rgba(246, 190, 102, .26); background: rgba(246, 190, 102, .09); color: #f2ca88; }
+.effect-nonsense .mutation-effect-badge,
+.effect-stop-loss .mutation-effect-badge,
+.effect-start-loss .mutation-effect-badge { border-color: rgba(255, 143, 163, .25); background: rgba(255, 143, 163, .09); color: #ffb3c0; }
+.effect-start-gain .mutation-effect-badge { border-color: rgba(177, 153, 255, .28); background: rgba(177, 153, 255, .09); color: #c9bcff; }
+.mutation-effect-description { margin: 0 0 16px; color: #aabbbd; font-size: .8rem; line-height: 1.5; }
+.mutation-effect-description strong { color: #d9e7e7; font-weight: 600; }
+.mutation-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mutation-summary-grid > div { min-width: 0; padding: 11px 12px; border: 1px solid rgba(174, 200, 219, .1); border-radius: 10px; background: rgba(255, 255, 255, .025); }
+.mutation-summary-grid > div > span { display: block; margin-bottom: 7px; color: #82989e; font-size: .65rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+.mutation-summary-grid strong { display: block; color: #e3eeee; font: 700 .88rem/1.3 "Consolas", monospace; white-space: nowrap; }
+.mutation-summary-grid strong i { color: var(--app-accent-strong); font-size: .7rem; font-style: normal; }
+.mutation-summary-grid strong b { padding: 0 3px; color: #7f959b; font: 500 .68rem/1 "Segoe UI", sans-serif; }
+.mutation-summary-grid small { display: block; margin-top: 5px; color: #96aaaE; font-size: .64rem; white-space: nowrap; }
+.mutation-protein-impact { margin-top: 12px; padding: 13px 14px; border: 1px solid rgba(128, 223, 201, .16); border-radius: 10px; background: linear-gradient(110deg, rgba(83, 187, 168, .075), rgba(255, 255, 255, .018)); }
+.mutation-protein-impact > div { display: flex; align-items: center; gap: 7px; color: var(--app-accent-strong); font-size: .7rem; }
+.mutation-protein-impact > div span { display: grid; width: 19px; height: 19px; place-items: center; border: 1px solid rgba(128, 223, 201, .2); border-radius: 6px; font-size: .8rem; }
+.mutation-protein-impact h3 { margin: 9px 0 4px; color: #e0ece9; font-size: .85rem; }
+.mutation-protein-impact p { margin: 0; color: #aabbbd; font-size: .75rem; line-height: 1.5; }
+.mutation-protein-impact > small { display: block; margin-top: 8px; color: #81969d; font-size: .64rem; line-height: 1.4; }
+
+.mutation-sequence-section,
+.mutation-protein-section { margin-top: 20px; padding-top: 17px; border-top: 1px solid rgba(174, 200, 219, .1); }
+.mutation-sequence-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 11px; }
+.mutation-sequence-heading h3 { margin: 0; color: #d9e7e7; font-size: .82rem; }
+.mutation-sequence-heading > span { color: #81969d; font-size: .65rem; text-align: right; }
+.mutation-track-label { display: flex; align-items: center; gap: 7px; margin: 10px 0 6px; color: #91a5a9; font-size: .68rem; }
+.track-dot { width: 7px; height: 7px; border-radius: 50%; background: #7895a0; }
+.track-dot-mutant { background: var(--app-accent-strong); }
+.mutation-codon-track { display: flex; gap: 5px; max-width: 100%; overflow-x: auto; padding: 2px 1px 8px; scrollbar-width: thin; scrollbar-color: #334d58 transparent; }
+.mutation-codon { display: grid; min-width: 58px; flex: 0 0 auto; gap: 5px; padding: 6px 7px; border: 1px solid rgba(174, 200, 219, .09); border-radius: 8px; background: rgba(255, 255, 255, .025); }
+.mutation-codon > small,
+.mutation-amino-acid > small { color: #738b91; font: 500 .58rem/1 "Consolas", monospace; }
+.mutation-codon code { display: flex; gap: 2px; color: #d5e7e3; font: 700 .83rem/1 "Consolas", monospace; }
+.mutation-codon.is-changed { border-color: rgba(174, 200, 219, .24); background: rgba(255, 255, 255, .045); }
+.mutation-codon code .base-reference { color: #ffc178; text-decoration: underline; text-underline-offset: 3px; }
+.mutation-codon code .base-mutant { color: #80dfc9; text-decoration: underline; text-underline-offset: 3px; }
+
+.mutation-protein-row { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: start; gap: 8px; margin-top: 9px; }
+.mutation-protein-row > span { padding-top: 8px; color: #8ba0a5; font-size: .67rem; }
+.mutation-protein-track { display: flex; gap: 4px; max-width: 100%; overflow-x: auto; padding: 1px 1px 7px; scrollbar-width: thin; scrollbar-color: #334d58 transparent; }
+.mutation-amino-acid { display: grid; min-width: 45px; flex: 0 0 auto; gap: 3px; padding: 5px 6px; border: 1px solid rgba(174, 200, 219, .08); border-radius: 7px; background: rgba(255, 255, 255, .025); }
+.mutation-amino-acid strong { color: #d9e8e4; font: 700 .78rem/1 "Consolas", monospace; }
+.mutation-amino-acid em { color: #859ba0; font-size: .58rem; font-style: normal; }
+.mutation-amino-acid.is-changed { border-color: rgba(246, 190, 102, .25); background: rgba(246, 190, 102, .07); }
+.mutation-amino-acid.is-changed strong { color: #f2ca88; }
+.effect-synonymous .mutation-amino-acid.is-changed { border-color: rgba(128, 223, 201, .22); background: rgba(83, 187, 168, .07); }
+.effect-synonymous .mutation-amino-acid.is-changed strong { color: var(--app-accent-strong); }
+.mutation-result-empty { display: grid; min-height: 320px; align-content: center; justify-items: center; padding: 30px; text-align: center; }
+.mutation-result-empty > span { color: #799098; font-size: 2rem; }
+.mutation-result-empty h3 { margin: 12px 0 6px; color: #d5e2e2; font-size: .95rem; }
+.mutation-result-empty p { max-width: 330px; margin: 0; color: #879da2; font-size: .78rem; line-height: 1.55; }
+
+@media (max-width: 980px) {
+  .mutation-lab-layout { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
+  .mutation-edit-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+  .mutation-lab-layout { grid-template-columns: 1fr; }
+  .mutation-edit-grid { grid-template-columns: minmax(130px, .8fr) minmax(150px, 1fr); }
+}
+
+@media (max-width: 520px) {
+  .mutation-lab { padding: 22px 16px 40px; }
+  .mutation-edit-grid { grid-template-columns: 1fr; }
+  .mutation-summary-grid { grid-template-columns: 1fr; }
+  .mutation-sequence-heading { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .mutation-sequence-heading > span { text-align: left; }
+  .mutation-workflow { align-items: flex-start; flex-direction: column; gap: 6px; }
+  .mutation-workflow i { display: none; }
+  .mutation-picker-heading { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .mutation-picker-heading span { text-align: left; }
+}

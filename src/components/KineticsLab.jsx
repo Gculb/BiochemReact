@@ -70,8 +70,8 @@ function KineticsLab() {
           {
             label: "Initial velocity (v₀)",
             data: plotData.map((d) => ({ x: d.S, y: d.v })),
-            borderColor: "#667eea",
-            backgroundColor: "rgba(102, 126, 234, 0.4)",
+            borderColor: "#80dfc9",
+            backgroundColor: "rgba(128, 223, 201, 0.24)",
             showLine: true,
             tension: 0.2,
             borderWidth: 2,
@@ -82,14 +82,14 @@ function KineticsLab() {
       },
       options: {
         responsive: true,
-        maintainAspectRatio: true,
+        maintainAspectRatio: false,
         animation: false,
         plugins: {
           legend: {
             display: true,
             labels: {
               font: { size: 12 },
-              color: "#2c3e50"
+              color: "#d6e4e4"
             }
           },
           tooltip: {
@@ -109,17 +109,21 @@ function KineticsLab() {
             title: {
               display: true,
               text: "[S] Substrate Concentration (µM)",
-              font: { size: 12, weight: "bold" }
+              font: { size: 12, weight: "bold" },
+              color: "#d5e1e2"
             },
-            ticks: { color: "#666" }
+            grid: { color: "rgba(159, 178, 186, 0.14)" },
+            ticks: { color: "#9fb2ba" }
           },
           y: {
             title: {
               display: true,
               text: "v₀ Initial Velocity (µM·s⁻¹)",
-              font: { size: 12, weight: "bold" }
+              font: { size: 12, weight: "bold" },
+              color: "#d5e1e2"
             },
-            ticks: { color: "#666" }
+            grid: { color: "rgba(159, 178, 186, 0.14)" },
+            ticks: { color: "#9fb2ba" }
           }
         }
       }
@@ -165,6 +169,7 @@ function KineticsLab() {
   return (
     <div className="kinetics-lab">
       <div className="kl-header">
+        <span className="kl-eyebrow">ENZYME KINETICS</span>
         <h2>Michaelis-Menten Kinetics Lab</h2>
         <p>
           Simulate enzyme kinetics and determine Km and Vmax from experimental data
@@ -176,6 +181,7 @@ function KineticsLab() {
         <div className="kl-chart-section">
           <div className="kl-chart-wrap">
             <canvas ref={chartRef}></canvas>
+            {!data && <div className="kl-chart-empty"><span aria-hidden="true">↗</span><h3>Your reaction curve will appear here</h3><p>Set the enzyme and substrate conditions, then generate a dataset.</p></div>}
           </div>
           <div className="kl-info">
             {data && (
@@ -197,7 +203,7 @@ function KineticsLab() {
 
             {fit && (
               <div className="kl-info-block kl-info-fit">
-                <h4 style={{ color: "#2ecc71" }}>Fitted Parameters</h4>
+                <h4>Fitted Parameters</h4>
                 <p>
                   <strong>Fitted Vmax:</strong> {fit.Vmax.toFixed(1)} µM·s⁻¹
                 </p>

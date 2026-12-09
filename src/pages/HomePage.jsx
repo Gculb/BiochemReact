@@ -68,59 +68,67 @@ const HomePage = () => {
           <h2>Explore Our Tools</h2>
           <p className="section-subtitle">Choose your learning style</p>
           <div className="features-grid">
-            <div className="feature-card" onClick={() => navigate("/viewer")}>
+            <button type="button" className="feature-card" onClick={() => navigate("/viewer")}>
               <div className="feature-icon">🔬</div>
               <h3>3D Molecular Viewer</h3>
               <p>
                 Interactive three.js-powered visualization of glucose, ATP, amino acids, 
                 DNA base pairs, and more. Rotate, zoom, and save your favorite views.
               </p>
-            </div>
+            </button>
 
-            <div className="feature-card" onClick={() => navigate("/lab")}>
+            <button type="button" className="feature-card" onClick={() => navigate("/lab")}>
               <div className="feature-icon" >⚗️</div>
               <h3>Kinetics Lab</h3>
               <p>
                 Simulate Michaelis-Menten enzyme kinetics. Generate synthetic data, add noise, 
                 and practice parameter fitting to real biochemical reactions.
               </p>
-            </div>
+            </button>
 
-            <div className="feature-card" onClick={() => navigate("/resources")}>
+            <button type="button" className="feature-card" onClick={() => navigate("/resources")}>
               <div className="feature-icon">📚</div>
               <h3>Comprehensive Topics</h3>
               <p>
                 27+ categories covering everything from general chemistry to molecular biology, 
                 complete with learning objectives and key concepts.
               </p>
-            </div>
+            </button>
 
-            <div className="feature-card" onClick={() => navigate("/lab")}>
+            <button type="button" className="feature-card" onClick={() => navigate("/lab")}>
               <div className="feature-icon">📊</div>
               <h3>Data & Analysis</h3>
               <p>
                 Learn biochemical data analysis with real examples of enzyme kinetics, 
                 statistical methods, and experimental design.
               </p>
-            </div>
+            </button>
 
-            <div className="feature-card" onClick={() => navigate("/problems")}>
+            <button type="button" className="feature-card" onClick={() => navigate("/mutation-lab")}>
+              <div className="feature-icon">🧬</div>
+              <h3>Mutation Lab</h3>
+              <p>
+                Change a coding DNA base and trace the result through codons to the translated protein.
+              </p>
+            </button>
+
+            <button type="button" className="feature-card" onClick={() => navigate("/problems")}>
               <div className="feature-icon">🎯</div>
               <h3>Practice Problems</h3>
               <p>
                 Sharpen your skills with curated problems and questions across all major 
                 biochemistry topics and difficulty levels.
               </p>
-            </div>
+            </button>
 
-            <div className="feature-card" onClick={() => navigate("/degree")}>
+            <button type="button" className="feature-card" onClick={() => navigate("/degree")}>
               <div className="feature-icon">🗺️</div>
               <h3>Degree Roadmap</h3>
               <p>
                 A suggested four-year curriculum guide for biochemistry majors, 
                 with year-by-year recommendations.
               </p>
-            </div>
+            </button>
           </div>
         </section>
 

@@ -1,5 +1,7 @@
 [
-  { "label": "Main", "ids": ["home", "viewer","protein-viewer", "metrics"] },
+  { "label": "Main", "ids": ["home", "viewer", "protein-viewer", "metrics"] },
+
+  { "label": "Labs", "collapsable": true, "ids": ["lab", "mutation-lab"] },
 
  
   {

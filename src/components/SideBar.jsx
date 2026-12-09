@@ -4,6 +4,10 @@ import navButtons from "../data/navButtons.json";
 import categoriesData from "../data/categories.json";
 import "./SideBar.css";
 
+const standaloneNavItems = {
+  "mutation-lab": { title: "Mutation Lab", icon: "fa-dna", color: "#80dfc9" },
+};
+
 const SideBar = ({ collapsed, setCollapsed }) => {
   const [expandedGroups, setExpandedGroups] = useState({});
   const [expandedCollapsableGroups, setExpandedCollapsableGroups] = useState({});
@@ -30,7 +34,7 @@ const SideBar = ({ collapsed, setCollapsed }) => {
   };
 
   const renderNavItem = (id) => {
-    const category = categoriesData.categories.find((c) => c.id === id);
+    const category = categoriesData.categories.find((c) => c.id === id) || standaloneNavItems[id];
     if (!category) return null;
 
     const to = id === "home" ? "/" : `/${id}`;
@@ -95,7 +99,10 @@ const SideBar = ({ collapsed, setCollapsed }) => {
   return (
     <aside className={`sidebar ${collapsed ? "collapsed" : ""}`}>
       <div className="sidebar-header">
-        {!collapsed && <h2 className="sidebar-title">Biochem Guide</h2>}
+        <div className="sidebar-brand">
+          <span className="sidebar-brand-mark" aria-hidden="true">B</span>
+          {!collapsed && <h2 className="sidebar-title">Biochem Guide</h2>}
+        </div>
 
         <button
           className="sidebar-toggle"

@@ -9,6 +9,7 @@ import MetricsPage from "./pages/MetricsPage";
 import ProteinViewer from "./components/proteinViewer";
 import MoleculeViewer from "./components/MoleculeViewer";
 import KineticsLab from "./components/KineticsLab";
+import MutationLab from "./components/MutationLab";
 
 const AppRouter = () => (
   <Routes>
@@ -16,6 +17,7 @@ const AppRouter = () => (
     <Route path="/viewer" element={<MoleculeViewer />} />
     <Route path="/protein-viewer" element={<ProteinViewer />} />  
     <Route path="/lab" element={<KineticsLab />} />
+    <Route path="/mutation-lab" element={<MutationLab />} />
     <Route path="/metrics" element={<MetricsPage />} />
     <Route path="/resources" element={<ResourcesPage />} />
     <Route path="/glossary" element={<GlossaryPage />} />
