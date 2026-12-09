@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
+import * as THREE from "three";
 import {
   AF_API, AA_MASS, PROTEINS, RCSB_ENTITY, RCSB_PDB,
   SS_COLOR, UNIPROT_SEARCH, plddtColor,
 } from "./proteinViewerData.js";
 import {
-  calcBioInfo, calcSSFraction, centroid, maxR, parsePDB, rotX3, rotY3,
+  calcBioInfo, calcSSFraction, centroid, generateUnfolded, maxR, parsePDB,
 } from "./proteinViewerUtils.js";
 
 const averagePlddt = atoms => {
@@ -20,22 +21,14 @@ function ComparisonStructureCard({ pdb, label, onData }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [data, setData] = useState(null);
-  const [rotation, setRotation] = useState({ x: 0.3, y: 0.4, zoom: 1 });
+  const rotationRef = useRef({ x: 0.3, y: 0.4, zoom: 1 });
   const [showCAlpha, setShowCAlpha] = useState(true);
-
-  useEffect(() => {
-    let raf;
-    const animate = () => {
-      if (!dragRef.current) setRotation(value => ({ ...value, y: value.y + 0.005 }));
-      raf = requestAnimationFrame(animate);
-    };
-    raf = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(raf);
-  }, []);
+  const [foldT, setFoldT] = useState(0);
 
   useEffect(() => {
     const request = ++requestRef.current;
     setLoading(true); setError(null); setData(null); onData(null);
+    setFoldT(0);
     if (!pdb) { setLoading(false); setError("Choose a protein to compare."); return; }
     const load = async () => {
       try {
@@ -72,44 +65,106 @@ function ComparisonStructureCard({ pdb, label, onData }) {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || !data?.atoms?.length) return;
-    const ctx = canvas.getContext("2d");
-    canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight;
-    const center = centroid(data.atoms), radius = maxR(data.atoms, center);
-    const { x: rx, y: ry, zoom } = rotation;
-    const project = atom => {
-      const rotatedY = rotY3([atom[0] - center[0], atom[1] - center[1], atom[2] - center[2]], ry);
-      const rotated = rotX3(rotatedY, rx);
-      const scale = Math.min(canvas.width, canvas.height) * 0.38 * zoom / radius;
-      return [canvas.width / 2 + rotated[0] * scale, canvas.height / 2 - rotated[1] * scale, rotated[2]];
+    if (!canvas || !data?.atoms?.length) return undefined;
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+    } catch {
+      return undefined;
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    const scene = new THREE.Scene();
+    scene.add(new THREE.AmbientLight(0xb9c7dc, 1.65));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+    keyLight.position.set(-1, 2, 3); scene.add(keyLight);
+    const fillLight = new THREE.DirectionalLight(0x7198c8, 0.8);
+    fillLight.position.set(2, -1, -2); scene.add(fillLight);
+    const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 10000);
+    const group = new THREE.Group(); scene.add(group);
+    const atoms = data.atoms;
+    const center = centroid(atoms), radius = maxR(atoms, center);
+    const unfolded = generateUnfolded(atoms);
+    const displayAtoms = atoms.map((atom, index) => {
+      const target = unfolded[index];
+      return [atom[0] + (target[0] - atom[0]) * foldT, atom[1] + (target[1] - atom[1]) * foldT, atom[2] + (target[2] - atom[2]) * foldT, atom[3], atom[4], atom[5]];
+    });
+    const disposeGroup = () => {
+      while (group.children.length) {
+        const object = group.children.pop();
+        object.geometry?.dispose(); object.material?.dispose();
+      }
     };
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    for (let i = 1; i < data.atoms.length; i++) {
-      const previous = data.atoms[i - 1], atom = data.atoms[i];
-      const gap = Math.hypot(atom[0] - previous[0], atom[1] - previous[1], atom[2] - previous[2]);
-      if (gap > 6) continue;
-      const start = project(previous), end = project(atom);
-      const color = mode === "af" ? plddtColor(atom[5]) : SS_COLOR[atom[3] || 0];
-      ctx.beginPath(); ctx.moveTo(start[0], start[1]); ctx.lineTo(end[0], end[1]);
-      ctx.strokeStyle = color; ctx.lineWidth = atom[3] === 1 ? 4 : 2.5; ctx.lineCap = "round"; ctx.stroke();
-    }
-    if (showCAlpha) {
-      const step = Math.max(1, Math.floor(data.atoms.length / 220));
-      data.atoms.forEach((atom, index) => {
-        if (index % step !== 0) return;
-        const point = project(atom);
-        ctx.beginPath(); ctx.arc(point[0], point[1], atom[3] === 1 ? 2.8 : 2.2, 0, Math.PI * 2);
-        ctx.fillStyle = mode === "af" ? plddtColor(atom[5]) : SS_COLOR[atom[3] || 0]; ctx.fill();
+    if (foldT < 0.995) {
+      const segments = []; let chain = [];
+      atoms.forEach((atom, index) => {
+        const previous = atoms[index - 1];
+        if (previous && Math.hypot(atom[0] - previous[0], atom[1] - previous[1], atom[2] - previous[2]) > 6) {
+          if (chain.length > 1) segments.push(chain);
+          chain = [];
+        }
+        chain.push(index);
       });
+      if (chain.length > 1) segments.push(chain);
+      const stride = Math.max(1, Math.ceil(atoms.length / (atoms.length > 8000 ? 6000 : atoms.length)));
+      segments.forEach(indices => {
+        const sampled = stride === 1 ? indices : indices.filter((_, index) => index % stride === 0 || index === indices.length - 1);
+        if (sampled.length < 2) return;
+        const points = sampled.map(index => new THREE.Vector3(displayAtoms[index][0] - center[0], displayAtoms[index][1] - center[1], displayAtoms[index][2] - center[2]));
+        const curve = new THREE.CatmullRomCurve3(points, false, "centripetal");
+        const divisions = Math.min(12000, Math.max(24, sampled.length * 5));
+        const radialSegments = 8;
+        const geometry = new THREE.TubeGeometry(curve, divisions, Math.max(0.65, Math.min(1.15, radius * 0.008)), radialSegments, false);
+        const colors = [];
+        for (let ring = 0; ring <= divisions; ring++) {
+          const atom = displayAtoms[sampled[Math.min(sampled.length - 1, Math.round((ring / divisions) * (sampled.length - 1)))]];
+          const color = new THREE.Color(mode === "af" ? plddtColor(atom[5] || 0) : SS_COLOR[atom[3] || 0]);
+          for (let side = 0; side <= radialSegments; side++) colors.push(color.r, color.g, color.b);
+        }
+        geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+        const material = new THREE.MeshPhongMaterial({ color: 0xffffff, vertexColors: true, shininess: 72, specular: 0x667788, transparent: true, opacity: 0.96 });
+        group.add(new THREE.Mesh(geometry, material));
+      });
+      if (showCAlpha) {
+        const sphereGeometry = new THREE.SphereGeometry(Math.max(0.75, Math.min(1.15, radius * 0.008)), 10, 8);
+        const step = Math.max(1, Math.floor(displayAtoms.length / 220));
+        displayAtoms.forEach((atom, index) => {
+          if (index % step !== 0) return;
+          const color = mode === "af" ? plddtColor(atom[5] || 0) : SS_COLOR[atom[3] || 0];
+          const sphere = new THREE.Mesh(sphereGeometry, new THREE.MeshPhongMaterial({ color, shininess: 80, specular: 0x667788 }));
+          sphere.position.set(atom[0] - center[0], atom[1] - center[1], atom[2] - center[2]);
+          group.add(sphere);
+        });
+      }
     }
-  }, [data, mode, rotation, showCAlpha]);
+    const resize = () => {
+      const width = canvas.clientWidth || 1, height = canvas.clientHeight || 1;
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height; camera.updateProjectionMatrix();
+    };
+    resize();
+    const observer = new ResizeObserver(resize); observer.observe(canvas);
+    let raf;
+    const render = () => {
+      if (!dragRef.current && foldT < 0.995) rotationRef.current.y += 0.005;
+      group.rotation.x = rotationRef.current.x; group.rotation.y = rotationRef.current.y;
+      camera.position.z = Math.max(40, radius * 3.2 / rotationRef.current.zoom);
+      camera.lookAt(0, 0, 0);
+      renderer.render(scene, camera);
+      raf = requestAnimationFrame(render);
+    };
+    raf = requestAnimationFrame(render);
+    return () => {
+      cancelAnimationFrame(raf); observer.disconnect(); disposeGroup(); renderer.dispose();
+    };
+  }, [data, mode, showCAlpha, foldT]);
 
   const pointerDown = event => { dragRef.current = { x: event.clientX, y: event.clientY }; event.currentTarget.setPointerCapture(event.pointerId); };
   const pointerMove = event => {
     if (!dragRef.current) return;
     const deltaX = event.clientX - dragRef.current.x;
     const deltaY = event.clientY - dragRef.current.y;
-    setRotation(value => ({ ...value, y: value.y + deltaX * 0.01, x: value.x + deltaY * 0.01 }));
+    rotationRef.current.y += deltaX * 0.01;
+    rotationRef.current.x += deltaY * 0.01;
     dragRef.current = { x: event.clientX, y: event.clientY };
   };
   const pointerUp = () => { dragRef.current = null; };
@@ -117,8 +172,19 @@ function ComparisonStructureCard({ pdb, label, onData }) {
   return (
     <article className="compare-card">
       <div className="compare-card-header"><div><span className="compare-card-label">{label}</span><h3>{PROTEINS[pdb]?.label || pdb} <span>{pdb}</span></h3></div><div className="compare-mode-toggle"><button className={mode === "rcsb" ? "active" : ""} onClick={() => setMode("rcsb")}>RCSB</button><button className={mode === "af" ? "active" : ""} onClick={() => setMode("af")}>AlphaFold</button></div></div>
-      <button type="button" className={`compare-atom-toggle${showCAlpha ? " active" : ""}`} onClick={() => setShowCAlpha(value => !value)} aria-pressed={showCAlpha}>{showCAlpha ? "Hide" : "Show"} Cα atoms</button>
-      <div className="compare-canvas-wrap"><canvas ref={canvasRef} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp} onWheel={event => setRotation(value => ({ ...value, zoom: Math.max(.5, Math.min(2.5, value.zoom - event.deltaY * .001)) }))} />{loading && <div className="compare-status">Loading {mode === "af" ? "AlphaFold" : "RCSB"}…</div>}{error && <div className="compare-status compare-status--error">{error}</div>}</div>
+      <div className="compare-view-tools">
+        <button type="button" className={`compare-atom-toggle${showCAlpha ? " active" : ""}`} onClick={() => setShowCAlpha(value => !value)} aria-pressed={showCAlpha}>{showCAlpha ? "Hide" : "Show"} Cα atoms</button>
+        <div className="compare-fold-controls"><label htmlFor={`fold-${pdb}-${label.replace(/\s/g, "-")}`}>Fold</label><input id={`fold-${pdb}-${label.replace(/\s/g, "-")}`} type="range" min="0" max="100" value={Math.round(foldT * 100)} onChange={event => setFoldT(Number(event.target.value) / 100)} /><span>{Math.round(foldT * 100)}%</span><button type="button" onClick={() => setFoldT(0)}>Fold</button><button type="button" onClick={() => setFoldT(1)}>Unfold</button></div>
+      </div>
+      <div className="compare-canvas-wrap">
+        <canvas key={`${pdb}-${mode}-${Math.round(foldT * 100)}-${showCAlpha}`} ref={canvasRef} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp} onWheel={event => { rotationRef.current.zoom = Math.max(.5, Math.min(2.5, rotationRef.current.zoom - event.deltaY * .001)); }} />
+        {foldT >= 0.995 && <div className="pv-primary-view compare-primary-view" aria-label={`Primary structure amino acid sequence, ${data?.sequence?.length || 0} residues`}>
+          <div className="pv-primary-heading"><span className="pv-primary-kicker">PRIMARY STRUCTURE</span><strong>{pdb} · {(data?.sequence || "").replace(/\([^)]*\)/g, "").replace(/\s/g, "").length.toLocaleString()} residues</strong></div>
+          {data?.sequence ? <div className="pv-primary-sequence">{(data.sequence.replace(/\([^)]*\)/g, "").replace(/\s/g, "").match(/.{1,50}/g) || []).map((row, rowIndex) => <div className="pv-primary-row" key={rowIndex}><span className="pv-primary-index">{String(rowIndex * 50 + 1).padStart(4, "0")}</span><span className="pv-primary-residues">{row.split("").map((residue, index) => <span key={index} title={`Residue ${rowIndex * 50 + index + 1}`}>{residue}</span>)}</span></div>)}</div> : <p className="pv-primary-loading">Sequence data is not available for this structure.</p>}
+          <div className="pv-primary-termini"><span>N terminus</span><span>C terminus</span></div>
+        </div>}
+        {loading && <div className="compare-status">Loading {mode === "af" ? "AlphaFold" : "RCSB"}…</div>}{error && <div className="compare-status compare-status--error">{error}</div>}
+      </div>
       {data?.calc && <div className="compare-stats"><div><span>Length</span><strong>{data.calc.len} aa</strong></div><div><span>Helix / Sheet</span><strong>{data.ssFrac.helix}% / {data.ssFrac.sheet}%</strong></div><div><span>Avg. pLDDT</span><strong>{data.plddt ? `${data.plddt}` : "—"}</strong></div><div><span>Charge at pH 7</span><strong>{data.calc.chargeAt7}</strong></div></div>}
     </article>
   );
