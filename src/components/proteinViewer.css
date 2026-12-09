@@ -89,6 +89,32 @@
   display:block;
 }
 
+.pv-primary-view{
+  position:absolute;
+  inset:0;
+  z-index:2;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:clamp(22px,5vw,72px);
+  overflow:auto;
+  background:
+    linear-gradient(rgba(92,126,164,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(92,126,164,.045) 1px, transparent 1px),
+    radial-gradient(ellipse at 50% 45%, #172338 0%, #0b111c 72%);
+  background-size:32px 32px,32px 32px,auto;
+  color:#dce8f5;
+}
+.pv-primary-heading{display:flex;align-items:center;gap:14px;margin:0 0 28px;color:#dce8f5;font:500 .88rem/1.4 'Segoe UI',sans-serif;letter-spacing:.04em}
+.pv-primary-kicker{color:#76b7e7;font-size:.68rem;letter-spacing:.18em}
+.pv-primary-sequence{display:grid;gap:10px;max-height:min(54vh,560px);overflow:auto;padding:8px 0;scrollbar-width:thin;scrollbar-color:#38506b transparent}
+.pv-primary-row{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:12px}
+.pv-primary-index{color:#617c98;font:500 .68rem/1 'Consolas',monospace;text-align:right}
+.pv-primary-residues{display:flex;flex-wrap:wrap;gap:2px;color:#d7e7f5;font:600 clamp(.78rem,1.15vw,1rem)/1.5 'Consolas','Courier New',monospace;letter-spacing:.08em}
+.pv-primary-residues span{display:inline-block;min-width:1.05em;text-align:center;padding:1px 2px;border-radius:3px;background:rgba(117,163,204,.08)}
+.pv-primary-termini{display:flex;justify-content:space-between;margin:24px 0 0 54px;color:#66829e;font:600 .66rem/1 'Segoe UI',sans-serif;letter-spacing:.13em;text-transform:uppercase}
+.pv-primary-loading{margin:0;color:#9eb1c4;font:.9rem 'Segoe UI',sans-serif}
+
 
 .pv-meta-strip{
   display:grid;

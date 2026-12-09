@@ -1159,7 +1159,7 @@ const ProteinViewer = () => {
         {sequence && (
           <div className="mv-section">
             <h4>Sequence (Chain A · {sequence.length} aa)</h4>
-            <div className="pv-seq">{sequence.match(/.{1,10}/g)?.join(" ")}</div>
+            <div className="pv-seq">{sequence.replace(/\([^)]*\)/g, "").replace(/\s/g, "").match(/.{1,10}/g)?.join(" ")}</div>
           </div>
         )}
 
@@ -1203,6 +1203,28 @@ const ProteinViewer = () => {
             onReset={() => { stateRef.current.rx = 0.3; stateRef.current.ry = 0.4; stateRef.current.zoom = 1; }}
           />
 
+          {foldT >= 0.995 && (
+            <div className="pv-primary-view" aria-label={`Primary structure amino acid sequence, ${sequence.length} residues`}>
+              <div className="pv-primary-heading">
+                <span className="pv-primary-kicker">PRIMARY STRUCTURE</span>
+                <strong>{currentPdb} · {sequence.replace(/\([^)]*\)/g, "").replace(/\s/g, "").length.toLocaleString()} residues</strong>
+              </div>
+              {sequence ? (
+                <div className="pv-primary-sequence">
+                  {(sequence.replace(/\([^)]*\)/g, "").replace(/\s/g, "").match(/.{1,50}/g) || []).map((row, rowIndex) => (
+                    <div className="pv-primary-row" key={rowIndex}>
+                      <span className="pv-primary-index">{String(rowIndex * 50 + 1).padStart(4, "0")}</span>
+                      <span className="pv-primary-residues">{row.split("").map((residue, index) => (
+                        <span key={index} title={`Residue ${rowIndex * 50 + index + 1}`}>{residue}</span>
+                      ))}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : <p className="pv-primary-loading">Sequence data is not available for this structure.</p>}
+              <div className="pv-primary-termini"><span>N terminus</span><span>C terminus</span></div>
+            </div>
+          )}
+
           {loading && <div className="pv-overlay"><div className="pv-spinner" /><span>Fetching {currentPdb} from RCSB…</span></div>}
           {error   && <div className="pv-overlay pv-err">{error}</div>}
 
@@ -1238,7 +1260,7 @@ const ProteinViewer = () => {
           )}
 
           {/* ── NEW: Active site tooltip overlay ───────────────────────── */}
-          {selectedSite && (
+          {selectedSite && foldT < 0.995 && (
             <div className="ast-wrap">
               <ActiveSiteTooltip site={selectedSite} onClose={() => setSelectedSite(null)} />
             </div>
